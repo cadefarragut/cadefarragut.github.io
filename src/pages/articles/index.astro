@@ -1,0 +1,53 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { articleCategories } from "../../data/site";
+
+const articles = (await getCollection("articles", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// Only show filter buttons for categories that have published articles.
+const used = articleCategories.filter((c) => articles.some((a) => a.data.category === c));
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+---
+<Base title="Articles">
+  <section class="section">
+    <h2>articles</h2>
+    <p class="section-intro">Things I've written, mostly about what I'm reading.</p>
+
+    {used.length > 1 && (
+      <div class="filter-bar" id="article-filters">
+        <button class="btn sm active" data-cat="all">All</button>
+        {used.map((c) => <button class="btn sm" data-cat={c}>{c}</button>)}
+      </div>
+    )}
+
+    <div class="tiles" id="article-list">
+      {articles.map((a) => (
+        <a href={`/articles/${a.id}`} class="tile" data-cat={a.data.category}>
+          <p class="tags" style="margin-bottom: 6px;">{a.data.category} · {fmt(a.data.date)}</p>
+          <h3>{a.data.title}</h3>
+          <p class="muted small">{a.data.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const bar = document.getElementById("article-filters");
+  if (bar) {
+  bar.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest("button");
+    if (!btn) return;
+    const cat = btn.dataset.cat;
+    bar.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === btn));
+    document.querySelectorAll<HTMLElement>("#article-list > [data-cat]").forEach((el) => {
+      el.style.display = cat === "all" || el.dataset.cat === cat ? "" : "none";
+    });
+  });
+
+  // Allow links like /articles?c=Gaming to open with a category pre-selected.
+  const pre = new URLSearchParams(location.search).get("c");
+  if (pre) bar.querySelector<HTMLButtonElement>(`button[data-cat="${CSS.escape(pre)}"]`)?.click();
+  }
+</script>

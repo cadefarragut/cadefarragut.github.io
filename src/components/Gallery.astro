@@ -1,0 +1,62 @@
+---
+// A "Photos (n)" button that opens a captioned photo/video grid in a native <dialog>.
+// Closes with the ✕ button, the Esc key, or a click on the backdrop.
+// An item with `video` plays that file, using `src` as its poster image.
+export type GalleryItem = { src: string; caption?: string; video?: string };
+interface Props { title: string; photos: GalleryItem[] }
+const { title, photos } = Astro.props;
+const hasVideo = photos.some((p) => p.video);
+const label = hasVideo ? `Photos & video (${photos.length})` : `Photos (${photos.length})`;
+---
+<button type="button" class="btn sm" data-open-gallery>{label}</button>
+<dialog class="gallery" aria-label={`${title} photos`}>
+  <div class="gallery-head">
+    <h3>{title}</h3>
+    <button type="button" class="btn gallery-close" aria-label="Close" data-close-gallery>✕</button>
+  </div>
+  <div class="gallery-grid">
+    {photos.map((p) => (
+      <figure class:list={[{ "is-video": p.video }]}>
+        {p.video
+          ? <video src={p.video} poster={p.src} controls playsinline preload="none" />
+          : <img src={p.src} alt={p.caption ?? title} loading="lazy" />}
+        {p.caption && <figcaption>{p.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-open-gallery]").forEach((btn) => {
+    const dialog = btn.nextElementSibling as HTMLDialogElement;
+    btn.addEventListener("click", () => dialog.showModal());
+    dialog.querySelector("[data-close-gallery]")!.addEventListener("click", () => dialog.close());
+    // Stop any playing video when the gallery closes.
+    dialog.addEventListener("close", () => dialog.querySelectorAll("video").forEach((v) => v.pause()));
+    // Clicking the dimmed backdrop (the dialog element itself, outside its content) closes it.
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+  });
+</script>
+
+<style>
+  .gallery {
+    width: min(860px, calc(100vw - 32px));
+    max-height: calc(100vh - 64px);
+    padding: 20px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .gallery::backdrop { background: rgb(0 0 0 / 0.55); }
+  .gallery-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .gallery-head h3 { margin: 0; }
+  .gallery-close { width: 32px; height: 32px; padding: 0; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface-2); }
+  /* Videos keep their own shape (often portrait) and span two columns */
+  .gallery figure.is-video { grid-column: span 2; }
+  .gallery video { width: 100%; max-height: 70vh; background: #000; }
+  @media (max-width: 560px) { .gallery figure.is-video { grid-column: auto; } }
+  .gallery figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+</style>

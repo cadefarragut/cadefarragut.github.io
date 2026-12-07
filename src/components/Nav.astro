@@ -1,0 +1,27 @@
+---
+import { profile } from "../data/site";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/articles", label: "Articles" },
+];
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+<header class="container nav">
+  <a href="/" class="name">{profile.name}</a>
+  <nav>
+    {links.map((l) => (
+      <a href={l.href} class:list={["btn", { active: isActive(l.href) }]} aria-current={isActive(l.href) ? "page" : undefined}>{l.label}</a>
+    ))}
+  </nav>
+</header>
+
+
+<style>
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 28px; padding-bottom: 6px; }
+  .name { font-family: var(--mono); font-weight: 700; font-size: 1.5rem; text-decoration: none; letter-spacing: -0.01em; }
+  nav { display: flex; gap: 10px; align-items: center; }
+  @media (max-width: 520px) { .name { font-size: 1.15rem; } }
+
+</style>
