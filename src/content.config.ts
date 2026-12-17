@@ -7,7 +7,7 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    category: z.enum(["Philosophy", "Technology", "Martial Arts", "Gaming"]),
+    category: z.enum(["Philosophy", "Technology", "Martial Arts"]),
     summary: z.string(),
     draft: z.boolean().default(false),
   }),

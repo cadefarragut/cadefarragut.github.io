@@ -136,21 +136,27 @@ export const projects: Project[] = [
       { src: `${BT}/14.jpg`, caption: "Cabinet internals" },
     ],
   },
-  // Placeholders — copy one of these when you add a real project.
-  /*
-  {
-    title: "Project Two",
-    blurb: "Add a demo video by dropping an mp4 in /public/videos and setting `video`.",
-    tags: ["TypeScript", "Web"],
-    image: "/images/placeholder.svg",
-  },
-  {
-    title: "Project Three",
-    blurb: "Another project.",
-    tags: ["Python", "ML"],
-    image: "/images/placeholder.svg",
-  },
-  */
+  // To add a project, copy the block above. Only title, blurb, and tags are required.
+];
+
+// Books page (/books). Add a line to add a book. `article` is the article's
+// file name without .md, if you've written about it. `note` is optional.
+export type Book = {
+  title: string;
+  author: string;
+  translator?: string;
+  cover?: string; // image in /public/images/books
+  status: "reading" | "read";
+  article?: string;
+  note?: string;
+};
+
+export const books: Book[] = [
+  // Covers live in public/images/books/. A book with no cover file shows its title in a box.
+  { title: "Republic", author: "Plato", cover: "/images/books/republic.jpg", status: "reading" },
+  { title: "Five Dialogues", author: "Plato", cover: "/images/books/five-dialogues.jpg", status: "read" },
+  { title: "Notes from Underground", author: "Fyodor Dostoevsky", translator: "Pevear & Volokhonsky", cover: "/images/books/notes-from-underground.jpg", status: "read", article: "rational-egoism" },
+  { title: "Crime and Punishment", author: "Fyodor Dostoevsky", translator: "Pevear & Volokhonsky", cover: "/images/books/crime-and-punishment.jpg", status: "read", article: "the-ordinary-vs-the-extraordinary" },
 ];
 
 // "Outside work" section. `facts` show as small label/value pairs; `list` as a short list.
@@ -160,54 +166,48 @@ export type Interest = {
   text: string;
   facts?: { label: string; value: string }[];
   list?: string[];
-  link?: { label: string; href: string };
+  links?: { label: string; href: string }[];
   image?: string;
   youtube?: string;
   video?: string;
   photos?: { src: string; caption?: string }[]; // opens as a gallery from a "Photos" button
 };
 
-const PH = "/images/placeholder.svg"; // FILLER image — replace each use with a real photo
+// Music page (/music): your Spotify playlist.
+// `playlist` is the part after /playlist/ in the share link.
+export const music = {
+  playlist: "0pV8b4EraAysSy8lFnNcf1",
+};
 
 export const interests: Interest[] = [
   {
     title: "BJJ",
-    // image: PH,
-    // photos: [
-    //   { src: PH, caption: "Caption goes here" },
-    // ],
-    text: "Training BJJ, about five months in. Did kickboxing for a year before that.",
-    // link: { label: "Related articles", href: "/articles?c=Martial%20Arts" }, // once you publish one
+    text: "Training BJJ, about five months in.",
+    // links: [{ label: "Related articles", href: "/articles?c=Martial%20Arts" }], // once you publish one
   },
   // Swap in once you have a game to show:
   // {
   //   title: "Game Development",
   //   text: "Learning Godot.",
   // },
-  {
-    title: "Fitness",
-    // image: PH,
-    text: "I work out regularly.",
-  },
+  // {
+  //   title: "Fitness",
+  //   text: "I work out regularly.",
+  // },
   {
     title: "House Music",
-    // image: PH,
-    // photos: [
-    //   { src: PH, caption: "Ibiza" },
-    // ],
     text: "I listen to a lot of house music, and went to Ibiza for it.",
+    links: [{ label: "What I'm listening to", href: "/music" }],
   },
   {
     title: "Reading",
-    // image: PH,
-    text: "Recently started reading philosophy and some classic novels. What I'm reading:",
-    list: [
-      "Crime and Punishment, Dostoevsky",
-      "Notes from Underground, Dostoevsky",
-      "The Republic, Plato",
-      "Five Dialogues, Plato",
+    text: "Recently started reading philosophy and some classic novels. Reading now:",
+    // Filled in from the books list above
+    list: books.filter((b) => b.status === "reading").map((b) => `${b.title}, ${b.author}`),
+    links: [
+      { label: "All books", href: "/books" },
+      { label: "Related articles", href: "/articles?c=Philosophy" },
     ],
-    link: { label: "Related articles", href: "/articles?c=Philosophy" },
   },
 ];
 

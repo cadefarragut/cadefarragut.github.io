@@ -125,10 +125,10 @@ const resume = profile.links.find((l) => "download" in l);
               </dl>
             )}
             {it.list && <ul class="small list">{it.list.map((x) => <li>{x}</li>)}</ul>}
-            {(it.photos?.length || it.link) && (
+            {(it.photos?.length || it.links?.length) && (
               <div class="btn-row">
                 {it.photos?.length ? <Gallery title={it.title} photos={it.photos} /> : null}
-                {it.link && <a class="btn sm" href={it.link.href}>{it.link.label}</a>}
+                {it.links?.map((l) => <a class="btn sm" href={l.href}>{l.label}</a>)}
               </div>
             )}
           </div>
@@ -252,10 +252,14 @@ const resume = profile.links.find((l) => "download" in l);
   @media (max-width: 560px) { .project { grid-template-columns: 1fr; } }
 
   /* Outside work: two columns; an odd last card spans both, laid out sideways (photo left, text right) */
-  .interests { grid-template-columns: repeat(2, 1fr); }
+  .interests { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; }
+  /* Cards in a row share a height; buttons sit along the bottom edge so they line up */
+  .interests > .tile { display: flex; flex-direction: column; }
+  .interests .tile-body { flex: 1; display: flex; flex-direction: column; }
+  .interests .tile-body > .btn-row { margin-top: auto; padding-top: 4px; }
   .interests :global(.media) { margin: 0 0 12px; }
-  .interests .tile:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .interests .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .interests .tile:last-child:nth-child(odd):has(> :global(.media)) {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 18px;
@@ -263,8 +267,8 @@ const resume = profile.links.find((l) => "download" in l);
   }
   .interests .tile:last-child:nth-child(odd) :global(.media) { margin: 0; }
   @media (max-width: 640px) {
-    .interests { grid-template-columns: 1fr; }
-    .interests .tile:last-child:nth-child(odd) { display: block; }
+    .interests { grid-template-columns: 1fr; grid-auto-rows: auto; }
+    .interests .tile:last-child:nth-child(odd):has(> :global(.media)) { display: flex; }
     .interests .tile:last-child:nth-child(odd) :global(.media) { margin: 0 0 12px; }
   }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0 0 12px; }
