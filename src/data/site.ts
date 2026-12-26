@@ -153,7 +153,8 @@ export type Book = {
 
 export const books: Book[] = [
   // Covers live in public/images/books/. A book with no cover file shows its title in a box.
-  { title: "Republic", author: "Plato", cover: "/images/books/republic.jpg", status: "reading" },
+  { title: "Thus Spoke Zarathustra", author: "Friedrich Nietzsche", translator: "R.J. Hollingdale", cover: "/images/books/thus-spoke-zarathustra.jpg", status: "reading" },
+  { title: "Republic", author: "Plato", cover: "/images/books/republic.jpg", status: "read" },
   { title: "Five Dialogues", author: "Plato", cover: "/images/books/five-dialogues.jpg", status: "read" },
   { title: "Notes from Underground", author: "Fyodor Dostoevsky", translator: "Pevear & Volokhonsky", cover: "/images/books/notes-from-underground.jpg", status: "read", article: "rational-egoism" },
   { title: "Crime and Punishment", author: "Fyodor Dostoevsky", translator: "Pevear & Volokhonsky", cover: "/images/books/crime-and-punishment.jpg", status: "read", article: "the-ordinary-vs-the-extraordinary" },
